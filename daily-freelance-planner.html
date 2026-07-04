@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Freelance Planner | IncomeAIHub</title>
+<meta name="description" content="Freelancers ke liye daily task, time tracking aur income planner — client-wise earnings, goals aur to-do sab ek jagah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0d12;
+    --surface:#12151c;
+    --surface-2:#181c25;
+    --surface-3:#1f2430;
+    --border:#272c38;
+    --border-soft:#1d212b;
+    --text:#f1f0ec;
+    --text-dim:#9aa0ac;
+    --text-faint:#5c6270;
+    --gold:#e0b25a;
+    --gold-soft:rgba(224,178,90,0.14);
+    --emerald:#33c98f;
+    --emerald-soft:rgba(51,201,143,0.14);
+    --violet:#8f82f0;
+    --violet-soft:rgba(143,130,240,0.14);
+    --danger:#e2705f;
+    --radius:14px;
+    --radius-sm:9px;
+    --shadow:0 12px 30px -14px rgba(0,0,0,0.55);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 600px at 12% -10%, rgba(143,130,240,0.09), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(224,178,90,0.08), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Syne',sans-serif;margin:0;letter-spacing:-0.01em;}
+  .mono{font-family:'DM Mono',monospace;}
+  a{color:inherit;}
+  ::selection{background:var(--gold-soft);}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{
+    outline:2px solid var(--violet); outline-offset:2px;
+  }
+
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 20px 60px;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:14px 4px 22px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:10px;
+    background:linear-gradient(140deg,var(--gold),#a9822f);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Syne',sans-serif;font-weight:800;color:#0b0d12;font-size:17px;
+    flex-shrink:0;
+  }
+  .brand-text h1{font-size:16px;font-weight:700;}
+  .brand-text span{font-size:11.5px;color:var(--text-faint);letter-spacing:.03em;}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn{
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;
+    display:inline-flex;align-items:center;gap:6px;transition:.15s ease;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--text-faint);transform:translateY(-1px);}
+  .btn-gold{background:var(--gold);color:#241a05;border-color:var(--gold);}
+  .btn-gold:hover{background:#eec06e;}
+  .btn-ghost{background:transparent;}
+  .btn-sm{padding:6px 10px;font-size:12px;border-radius:8px;}
+  .btn-danger-outline{border-color:rgba(226,112,95,0.4);color:var(--danger);background:transparent;}
+  .btn-danger-outline:hover{background:rgba(226,112,95,0.1);}
+
+  /* ---------- Hero / Ledger ---------- */
+  .hero{
+    background:linear-gradient(155deg,var(--surface-2),var(--surface));
+    border:1px solid var(--border);
+    border-radius:20px;padding:26px 26px 22px;position:relative;overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(400px 220px at 90% -10%, rgba(224,178,90,0.12), transparent 60%);
+    pointer-events:none;
+  }
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;position:relative;}
+  .eyebrow{font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);font-weight:700;}
+  .date-line{font-size:13px;color:var(--text-dim);margin-top:4px;}
+  .ledger{
+    margin-top:18px;display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap;position:relative;
+  }
+  .ledger-amount{font-family:'DM Mono',monospace;font-size:clamp(38px,7vw,58px);font-weight:500;line-height:1;color:var(--emerald);letter-spacing:-0.01em;}
+  .ledger-amount .sym{font-size:0.5em;color:var(--text-dim);margin-right:4px;}
+  .ledger-sub{font-size:12.5px;color:var(--text-faint);margin-top:6px;}
+  .ledger-timer{
+    background:var(--surface-3);border:1px solid var(--border);border-radius:12px;
+    padding:12px 16px;min-width:190px;
+  }
+  .ledger-timer .lbl{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}
+  .ledger-timer .task-name{font-size:13.5px;font-weight:600;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ledger-timer .clock{font-family:'DM Mono',monospace;font-size:26px;color:var(--gold);letter-spacing:.02em;}
+  .ledger-timer.idle .clock{color:var(--text-faint);}
+
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px;position:relative;}
+  .stat-card{background:var(--surface-3);border:1px solid var(--border-soft);border-radius:12px;padding:12px 14px;}
+  .stat-card .n{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;}
+  .stat-card .l{font-size:11.5px;color:var(--text-faint);margin-top:2px;}
+  .stat-card.gold .n{color:var(--gold);}
+  .stat-card.violet .n{color:var(--violet);}
+
+  .goal-block{margin-top:18px;position:relative;}
+  .goal-head{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-dim);margin-bottom:6px;}
+  .goal-bar{height:8px;border-radius:6px;background:var(--surface-3);overflow:hidden;border:1px solid var(--border-soft);}
+  .goal-fill{height:100%;background:linear-gradient(90deg,var(--emerald),var(--gold));border-radius:6px;transition:width .4s ease;}
+
+  /* ---------- Ad slot ---------- */
+  .ad-slot{
+    margin:18px 0;padding:14px;border:1px dashed var(--border);border-radius:12px;
+    text-align:center;font-size:11.5px;color:var(--text-faint);letter-spacing:.03em;
+  }
+
+  /* ---------- Layout grid ---------- */
+  .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-top:18px;}
+  .col{display:flex;flex-direction:column;gap:18px;}
+  .panel{
+    background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 18px 20px;
+  }
+  .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;}
+  .panel-head h2{font-size:15.5px;}
+  .panel-head .count{font-size:11.5px;color:var(--text-faint);background:var(--surface-3);padding:3px 9px;border-radius:20px;}
+
+  /* ---------- Forms ---------- */
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field.full{grid-column:1/-1;}
+  .field label{font-size:11.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.05em;}
+  .field input,.field select,.field textarea{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    border-radius:9px;padding:9px 11px;font-size:13.5px;
+  }
+  .field textarea{resize:vertical;min-height:60px;}
+  .form-actions{display:flex;justify-content:flex-end;margin-top:12px;}
+
+  /* ---------- Task cards ---------- */
+  .task-list{display:flex;flex-direction:column;gap:10px;}
+  .task-card{
+    border:1px solid var(--border);background:var(--surface-2);border-radius:12px;
+    padding:12px 14px;display:flex;flex-direction:column;gap:8px;
+  }
+  .task-card.active-run{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;}
+  .task-card.done{opacity:.55;}
+  .task-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .task-title{font-size:14px;font-weight:600;}
+  .task-client{font-size:12px;color:var(--text-dim);margin-top:2px;}
+  .task-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;}
+  .chip{font-size:10.5px;padding:3px 8px;border-radius:20px;font-weight:600;letter-spacing:.02em;}
+  .chip.high{background:var(--gold-soft);color:var(--gold);}
+  .chip.medium{background:var(--violet-soft);color:var(--violet);}
+  .chip.low{background:var(--emerald-soft);color:var(--emerald);}
+  .task-nums{display:flex;gap:16px;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text-dim);}
+  .task-nums b{color:var(--text);font-weight:500;}
+  .task-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  .icon-btn{
+    border:1px solid var(--border);background:var(--surface-3);color:var(--text);
+    width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  .icon-btn:hover{border-color:var(--text-faint);}
+  .icon-btn.play{color:var(--emerald);}
+  .icon-btn.pause{color:var(--gold);}
+  .icon-btn.done-btn{color:var(--violet);}
+  .icon-btn.del{color:var(--danger);}
+  .empty{text-align:center;padding:26px 10px;color:var(--text-faint);font-size:13px;}
+
+  /* ---------- Todos ---------- */
+  .todo-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;border:1px solid var(--border-soft);background:var(--surface-2);}
+  .todo-row + .todo-row{margin-top:8px;}
+  .todo-row input[type=checkbox]{width:17px;height:17px;accent-color:var(--emerald);flex-shrink:0;}
+  .todo-row span{flex:1;font-size:13.5px;}
+  .todo-row.done span{text-decoration:line-through;color:var(--text-faint);}
+  .add-inline{display:flex;gap:8px;margin-top:12px;}
+  .add-inline input{flex:1;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:9px 11px;font-size:13.5px;}
+
+  /* ---------- Notes ---------- */
+  #notesArea{width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font-size:13.5px;min-height:120px;line-height:1.5;}
+
+  /* ---------- Clients ---------- */
+  .client-row{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid var(--border-soft);}
+  .client-row:last-child{border-bottom:none;}
+  .client-name{font-size:13.5px;font-weight:600;}
+  .client-sub{font-size:11.5px;color:var(--text-faint);}
+  .client-earn{font-family:'DM Mono',monospace;color:var(--emerald);font-size:13.5px;}
+
+  /* ---------- Footer actions ---------- */
+  .footer-panel{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px;padding:16px 18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);}
+  .footer-panel p{font-size:12px;color:var(--text-faint);margin:0;}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(6,7,10,0.72);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--surface);border:1px solid var(--border);border-radius:18px;max-width:520px;width:100%;
+    padding:24px;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow);
+  }
+  .modal h3{font-size:18px;margin-bottom:14px;}
+  .modal h4{font-size:13.5px;color:var(--gold);margin:16px 0 6px;font-family:'DM Sans',sans-serif;font-weight:700;}
+  .modal p{font-size:13.5px;color:var(--text-dim);line-height:1.6;margin:0 0 4px;}
+  .modal-close-row{margin-top:18px;display:flex;justify-content:flex-end;}
+
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--surface-3);border:1px solid var(--border);color:var(--text);
+    padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;transition:.25s ease;z-index:200;
+    box-shadow:var(--shadow);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:880px){
+    .grid{grid-template-columns:1fr;}
+    .stat-row{grid-template-columns:repeat(2,1fr);}
+    .field-grid{grid-template-columns:1fr;}
+    .ledger{flex-direction:column;align-items:flex-start;}
+  }
+  @media print{
+    .topbar,.ad-slot,.form-actions,.task-actions,.add-inline,.footer-panel,.btn{display:none !important;}
+    body{background:#fff;color:#000;}
+    .panel,.hero,.task-card,.todo-row{border-color:#ccc !important;background:#fff !important;color:#000 !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">IH</div>
+      <div class="brand-text">
+        <h1>Daily Freelance Planner</h1>
+        <span>IncomeAIHub · Aapka din, aapka hisaab</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="guideBtn">📘 Hindi Guide</button>
+      <button class="btn btn-ghost" id="exportBtn">⬇️ Export Day</button>
+      <button class="btn btn-danger-outline" id="resetDayBtn">🔄 Naya Din</button>
+    </div>
+  </div>
+
+  <!-- Hero Ledger -->
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Aaj Ka Ledger</div>
+        <div class="date-line" id="dateLine"></div>
+      </div>
+      <div class="ledger-timer idle" id="timerCard">
+        <div class="lbl">Chal raha hai</div>
+        <div class="task-name" id="timerTaskName">Koi task active nahi</div>
+        <div class="clock mono" id="timerClock">00:00:00</div>
+      </div>
+    </div>
+
+    <div class="ledger">
+      <div>
+        <div class="ledger-amount mono"><span class="sym">₹</span><span id="todayEarnings">0</span></div>
+        <div class="ledger-sub">Aaj tak ki total kamai (live tracked)</div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card"><div class="n mono" id="statHours">0h 0m</div><div class="l">Ghante track kiye</div></div>
+      <div class="stat-card gold"><div class="n mono" id="statDone">0</div><div class="l">Tasks poore hue</div></div>
+      <div class="stat-card violet"><div class="n mono" id="statPending">0</div><div class="l">Tasks pending</div></div>
+      <div class="stat-card"><div class="n mono" id="statClients">0</div><div class="l">Active clients</div></div>
+    </div>
+
+    <div class="goal-block">
+      <div class="goal-head">
+        <span>Income Goal: <b class="mono" id="goalIncomeLabel">₹0</b></span>
+        <span id="goalIncomePct">0%</span>
+      </div>
+      <div class="goal-bar"><div class="goal-fill" id="goalIncomeFill" style="width:0%"></div></div>
+    </div>
+    <div class="goal-block">
+      <div class="goal-head">
+        <span>Hours Goal: <b class="mono" id="goalHoursLabel">0h</b></span>
+        <span id="goalHoursPct">0%</span>
+      </div>
+      <div class="goal-bar"><div class="goal-fill" id="goalHoursFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="ad-slot">Google AdSense Ad Slot — apna AdSense code yahan paste karein</div>
+
+  <!-- Main grid -->
+  <div class="grid">
+    <!-- LEFT: Tasks + Time tracking -->
+    <div class="col">
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>➕ Naya Task Jodein</h2>
+        </div>
+        <form id="taskForm">
+          <div class="field-grid">
+            <div class="field full">
+              <label>Task ka naam</label>
+              <input type="text" id="taskNameInput" placeholder="e.g. Logo design draft" required>
+            </div>
+            <div class="field">
+              <label>Client ka naam</label>
+              <input type="text" id="taskClientInput" placeholder="e.g. Sharma Traders" required>
+            </div>
+            <div class="field">
+              <label>Priority</label>
+              <select id="taskPriorityInput">
+                <option value="high">High</option>
+                <option value="medium" selected>Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Rate (₹ / ghanta)</label>
+              <input type="number" id="taskRateInput" placeholder="500" min="0" step="1" required>
+            </div>
+            <div class="field">
+              <label>Estimated time (minutes)</label>
+              <input type="number" id="taskEstInput" placeholder="60" min="0" step="1">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-gold">Task Add Karein</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🗂️ Aaj Ke Tasks</h2>
+          <span class="count" id="taskCount">0 tasks</span>
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Todos, Notes, Clients -->
+    <div class="col">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>✅ Quick To-Do</h2>
+          <span class="count" id="todoCount">0</span>
+        </div>
+        <div id="todoList"></div>
+        <div class="add-inline">
+          <input type="text" id="todoInput" placeholder="e.g. Client ko invoice bhejna hai">
+          <button class="btn btn-sm" id="addTodoBtn">Add</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>👥 Client Summary</h2></div>
+        <div id="clientList"><div class="empty">Abhi koi client data nahi hai</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>📝 Quick Notes</h2></div>
+        <textarea id="notesArea" placeholder="Aaj ke important reminders yahan likhein..."></textarea>
+      </div>
+
+      <div class="ad-slot">Google AdSense Ad Slot — apna AdSense code yahan paste karein</div>
+    </div>
+  </div>
+
+  <div class="footer-panel">
+    <div class="field-grid" style="flex:1;min-width:260px;">
+      <div class="field">
+        <label>Daily Income Goal (₹)</label>
+        <input type="number" id="incomeGoalInput" min="0" step="50">
+      </div>
+      <div class="field">
+        <label>Daily Hours Goal</label>
+        <input type="number" id="hoursGoalInput" min="0" step="0.5">
+      </div>
+    </div>
+    <button class="btn btn-gold" id="saveGoalsBtn">Goals Save Karein</button>
+  </div>
+
+  <p style="text-align:center;font-size:11px;color:var(--text-faint);margin-top:24px;">
+    IncomeAIHub · Daily Freelance Planner — sab data sirf aapke browser mein (localStorage) save hota hai.
+  </p>
+</div>
+
+<!-- Hindi Guide Modal -->
+<div class="modal-overlay" id="guideModal">
+  <div class="modal">
+    <h3>📘 Daily Freelance Planner — Guide</h3>
+    <p>Yeh tool aapke freelance din ko manage karne ke liye bana hai. Neeche har feature samjhaya gaya hai:</p>
+    <h4>1. Ledger (Upar wala box)</h4>
+    <p>Yahan aapki aaj ki live kamai, tracked ghante, poore hue tasks aur active clients dikhte hain. Jaise hi aap koi task start karte hain, timer chalta hai aur kamai apne aap badhti hai.</p>
+    <h4>2. Task Add Karna</h4>
+    <p>Client ka naam, rate (₹ per ghanta) aur priority daal kar task banayein. Har task ka apna timer hota hai.</p>
+    <h4>3. Timer Chalana</h4>
+    <p>Task card par ▶️ button dabayein — timer shuru ho jayega aur kamai live calculate hogi. ⏸️ se pause karein aur ✔️ se task complete mark karein. Ek time par sirf ek hi task active reh sakta hai.</p>
+    <h4>4. To-Do List</h4>
+    <p>Chote reminders jaise "invoice bhejna hai" ke liye simple checklist use karein — inme time tracking nahi hoti.</p>
+    <h4>5. Client Summary</h4>
+    <p>Har client ke liye total kamai aur time apne aap group ho jata hai.</p>
+    <h4>6. Goals</h4>
+    <p>Neeche Income aur Hours goal set karein — upar progress bar dikhega.</p>
+    <h4>7. Export &amp; Naya Din</h4>
+    <p>"Export Day" se aapko print-friendly summary milegi. "Naya Din" button aaj ka data clear karke fresh start deta hai.</p>
+    <p>Sab data sirf aapke browser mein save hota hai — koi server par nahi jata.</p>
+    <div class="modal-close-row"><button class="btn btn-gold" id="closeGuideBtn">Samajh Gaya</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "dfp_state_v1";
+  var todayKey = new Date().toISOString().slice(0,10);
+
+  var state = loadState();
+  if(!state || state.day !== todayKey){
+    state = {
+      day: todayKey,
+      tasks: [],
+      todos: [],
+      notes: "",
+      goals: { income: 2000, hours: 6 },
+      activeTaskId: null,
+      timerStartedAt: null
+    };
+    saveState();
+  }
+
+  var timerInterval = null;
+
+  // ---------- Utilities ----------
+  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function loadState(){
+    try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)); }catch(e){ return null; }
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function fmtMoney(n){ return Math.round(n).toLocaleString('en-IN'); }
+  function fmtHM(totalMinutes){
+    var h = Math.floor(totalMinutes/60), m = Math.round(totalMinutes%60);
+    return h+"h "+m+"m";
+  }
+  function fmtClock(totalSeconds){
+    var h = Math.floor(totalSeconds/3600);
+    var m = Math.floor((totalSeconds%3600)/60);
+    var s = Math.floor(totalSeconds%60);
+    return [h,m,s].map(function(v){ return String(v).padStart(2,'0'); }).join(':');
+  }
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+
+  function taskElapsedSeconds(task){
+    var base = task.elapsedSeconds || 0;
+    if(state.activeTaskId === task.id && state.timerStartedAt){
+      base += (Date.now() - state.timerStartedAt) / 1000;
+    }
+    return base;
+  }
+  function taskEarnings(task){
+    var hrs = taskElapsedSeconds(task) / 3600;
+    return hrs * (task.rate || 0);
+  }
+
+  // ---------- Date line ----------
+  document.getElementById('dateLine').textContent = new Date().toLocaleDateString('hi-IN', {
+    weekday:'long', day:'numeric', month:'long', year:'numeric'
+  });
+
+  // ---------- Rendering ----------
+  function renderAll(){
+    renderTasks();
+    renderTodos();
+    renderClients();
+    renderStats();
+    document.getElementById('notesArea').value = state.notes || "";
+    document.getElementById('incomeGoalInput').value = state.goals.income;
+    document.getElementById('hoursGoalInput').value = state.goals.hours;
+  }
+
+  function renderTasks(){
+    var list = document.getElementById('taskList');
+    var tasks = state.tasks.slice().sort(function(a,b){
+      var order = {active:0, pending:1, done:2};
+      return (order[statusOf(a)] - order[statusOf(b)]) || (b.createdAt - a.createdAt);
+    });
+    document.getElementById('taskCount').textContent = state.tasks.length + " tasks";
+
+    if(tasks.length === 0){
+      list.innerHTML = '<div class="empty">Abhi koi task nahi hai — upar se ek add karein 👆</div>';
+      return;
+    }
+
+    list.innerHTML = tasks.map(function(t){
+      var status = statusOf(t);
+      var elapsed = taskElapsedSeconds(t);
+      var earn = taskEarnings(t);
+      var isActive = status === 'active';
+      var isDone = status === 'done';
+      var classes = 'task-card' + (isActive ? ' active-run' : '') + (isDone ? ' done' : '');
+      var priorityLabel = t.priority.charAt(0).toUpperCase()+t.priority.slice(1);
+
+      var playPauseBtn = isDone ? '' :
+        (isActive
+          ? '<button class="icon-btn pause" title="Pause" onclick="DFP.pauseTask(\''+t.id+'\')">⏸️</button>'
+          : '<button class="icon-btn play" title="Start" onclick="DFP.startTask(\''+t.id+'\')">▶️</button>');
+      var doneBtn = isDone ? '' : '<button class="icon-btn done-btn" title="Complete" onclick="DFP.completeTask(\''+t.id+'\')">✔️</button>';
+
+      return (
+        '<div class="'+classes+'">' +
+          '<div class="task-top">' +
+            '<div>' +
+              '<div class="task-title">'+escapeHtml(t.name)+'</div>' +
+              '<div class="task-client">👤 '+escapeHtml(t.client)+'</div>' +
+              '<div class="task-meta"><span class="chip '+t.priority+'">'+priorityLabel+'</span>' +
+                (t.estMinutes ? '<span class="chip low">Est: '+t.estMinutes+' min</span>' : '') +
+                (isDone ? '<span class="chip medium">Poora hua</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="task-actions">'+playPauseBtn + doneBtn +
+              '<button class="icon-btn del" title="Delete" onclick="DFP.deleteTask(\''+t.id+'\')">🗑️</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="task-nums">' +
+            '<span>⏱ <b>'+fmtClock(elapsed)+'</b></span>' +
+            '<span>₹/hr <b>'+t.rate+'</b></span>' +
+            '<span>Kamai <b>₹'+fmtMoney(earn)+'</b></span>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function statusOf(t){
+    if(t.completed) return 'done';
+    if(state.activeTaskId === t.id) return 'active';
+    return 'pending';
+  }
+
+  function renderTodos(){
+    var wrap = document.getElementById('todoList');
+    var done = state.todos.filter(function(t){return t.done;}).length;
+    document.getElementById('todoCount').textContent = done+"/"+state.todos.length;
+    if(state.todos.length === 0){
+      wrap.innerHTML = '<div class="empty">Koi quick to-do nahi hai</div>';
+      return;
+    }
+    wrap.innerHTML = state.todos.map(function(t){
+      return '<div class="todo-row'+(t.done?' done':'')+'">' +
+        '<input type="checkbox" '+(t.done?'checked':'')+' onchange="DFP.toggleTodo(\''+t.id+'\')">' +
+        '<span>'+escapeHtml(t.text)+'</span>' +
+        '<button class="icon-btn del" style="width:26px;height:26px;font-size:12px;" onclick="DFP.deleteTodo(\''+t.id+'\')">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderClients(){
+    var wrap = document.getElementById('clientList');
+    var map = {};
+    state.tasks.forEach(function(t){
+      var key = t.client.trim() || "Unknown";
+      if(!map[key]) map[key] = { earnings:0, seconds:0, tasks:0 };
+      map[key].earnings += taskEarnings(t);
+      map[key].seconds += taskElapsedSeconds(t);
+      map[key].tasks += 1;
+    });
+    var keys = Object.keys(map);
+    if(keys.length === 0){
+      wrap.innerHTML = '<div class="empty">Abhi koi client data nahi hai</div>';
+      return;
+    }
+    keys.sort(function(a,b){ return map[b].earnings - map[a].earnings; });
+    wrap.innerHTML = keys.map(function(k){
+      var c = map[k];
+      return '<div class="client-row">' +
+        '<div><div class="client-name">'+escapeHtml(k)+'</div>' +
+        '<div class="client-sub">'+c.tasks+' task(s) · '+fmtHM(c.seconds/60)+'</div></div>' +
+        '<div class="client-earn mono">₹'+fmtMoney(c.earnings)+'</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderStats(){
+    var totalEarnings = 0, totalSeconds = 0, doneCount = 0, pendingCount = 0;
+    var clients = {};
+    state.tasks.forEach(function(t){
+      totalEarnings += taskEarnings(t);
+      totalSeconds += taskElapsedSeconds(t);
+      if(t.completed) doneCount++; else pendingCount++;
+      clients[t.client.trim() || "Unknown"] = true;
+    });
+
+    document.getElementById('todayEarnings').textContent = fmtMoney(totalEarnings);
+    document.getElementById('statHours').textContent = fmtHM(totalSeconds/60);
+    document.getElementById('statDone').textContent = doneCount;
+    document.getElementById('statPending').textContent = pendingCount;
+    document.getElementById('statClients').textContent = Object.keys(clients).length;
+
+    var incomePct = state.goals.income > 0 ? Math.min(100, (totalEarnings/state.goals.income)*100) : 0;
+    var hoursPct = state.goals.hours > 0 ? Math.min(100, ((totalSeconds/3600)/state.goals.hours)*100) : 0;
+    document.getElementById('goalIncomeFill').style.width = incomePct+"%";
+    document.getElementById('goalHoursFill').style.width = hoursPct+"%";
+    document.getElementById('goalIncomePct').textContent = Math.round(incomePct)+"%";
+    document.getElementById('goalHoursPct').textContent = Math.round(hoursPct)+"%";
+    document.getElementById('goalIncomeLabel').textContent = "₹"+fmtMoney(state.goals.income);
+    document.getElementById('goalHoursLabel').textContent = state.goals.hours+"h";
+
+    // Timer card
+    var activeTask = state.tasks.find(function(t){ return t.id === state.activeTaskId; });
+    var timerCard = document.getElementById('timerCard');
+    if(activeTask){
+      timerCard.classList.remove('idle');
+      document.getElementById('timerTaskName').textContent = activeTask.name + " — " + activeTask.client;
+      document.getElementById('timerClock').textContent = fmtClock(taskElapsedSeconds(activeTask));
+    } else {
+      timerCard.classList.add('idle');
+      document.getElementById('timerTaskName').textContent = "Koi task active nahi";
+      document.getElementById('timerClock').textContent = "00:00:00";
+    }
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  // ---------- Timer tick ----------
+  function startTickLoop(){
+    if(timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(function(){
+      if(state.activeTaskId){ renderStats(); renderTasksLight(); }
+    }, 1000);
+  }
+  function renderTasksLight(){
+    // Lightweight update of just the active task's numbers without full re-render flicker
+    renderTasks();
+  }
+
+  // ---------- Actions (exposed) ----------
+  window.DFP = {
+    startTask: function(id){
+      // pause any currently active task first
+      if(state.activeTaskId && state.activeTaskId !== id){
+        this.pauseTask(state.activeTaskId, true);
+      }
+      state.activeTaskId = id;
+      state.timerStartedAt = Date.now();
+      saveState();
+      renderAll();
+      showToast("Timer shuru ho gaya ⏱️");
+    },
+    pauseTask: function(id, silent){
+      var task = state.tasks.find(function(t){ return t.id === id; });
+      if(task && state.activeTaskId === id && state.timerStartedAt){
+        task.elapsedSeconds = (task.elapsedSeconds||0) + (Date.now() - state.timerStartedAt)/1000;
+      }
+      state.activeTaskId = null;
+      state.timerStartedAt = null;
+      saveState();
+      renderAll();
+      if(!silent) showToast("Timer pause ho gaya");
+    },
+    completeTask: function(id){
+      if(state.activeTaskId === id){ this.pauseTask(id, true); }
+      var task = state.tasks.find(function(t){ return t.id === id; });
+      if(task){ task.completed = true; }
+      saveState();
+      renderAll();
+      showToast("Task complete 🎉");
+    },
+    deleteTask: function(id){
+      if(state.activeTaskId === id){ state.activeTaskId = null; state.timerStartedAt = null; }
+      state.tasks = state.tasks.filter(function(t){ return t.id !== id; });
+      saveState();
+      renderAll();
+    },
+    toggleTodo: function(id){
+      var t = state.todos.find(function(x){ return x.id === id; });
+      if(t) t.done = !t.done;
+      saveState();
+      renderTodos();
+    },
+    deleteTodo: function(id){
+      state.todos = state.todos.filter(function(t){ return t.id !== id; });
+      saveState();
+      renderTodos();
+    }
+  };
+
+  // ---------- Form handlers ----------
+  document.getElementById('taskForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = document.getElementById('taskNameInput').value.trim();
+    var client = document.getElementById('taskClientInput').value.trim();
+    var priority = document.getElementById('taskPriorityInput').value;
+    var rate = parseFloat(document.getElementById('taskRateInput').value) || 0;
+    var est = parseInt(document.getElementById('taskEstInput').value) || 0;
+    if(!name || !client) return;
+
+    state.tasks.push({
+      id: uid(), name: name, client: client, priority: priority,
+      rate: rate, estMinutes: est, elapsedSeconds: 0, completed: false,
+      createdAt: Date.now()
+    });
+    saveState();
+    this.reset();
+    document.getElementById('taskPriorityInput').value = 'medium';
+    renderAll();
+    showToast("Task add ho gaya ✅");
+  });
+
+  document.getElementById('addTodoBtn').addEventListener('click', addTodo);
+  document.getElementById('todoInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); addTodo(); }
+  });
+  function addTodo(){
+    var input = document.getElementById('todoInput');
+    var text = input.value.trim();
+    if(!text) return;
+    state.todos.push({ id: uid(), text: text, done: false });
+    saveState();
+    input.value = "";
+    renderTodos();
+  }
+
+  document.getElementById('notesArea').addEventListener('input', function(){
+    state.notes = this.value;
+    saveState();
+  });
+
+  document.getElementById('saveGoalsBtn').addEventListener('click', function(){
+    state.goals.income = parseFloat(document.getElementById('incomeGoalInput').value) || 0;
+    state.goals.hours = parseFloat(document.getElementById('hoursGoalInput').value) || 0;
+    saveState();
+    renderStats();
+    showToast("Goals save ho gaye 🎯");
+  });
+
+  document.getElementById('resetDayBtn').addEventListener('click', function(){
+    if(!confirm("Kya aap sach mein aaj ka pura data clear karna chahte hain? Yeh wapas nahi aayega.")) return;
+    state = {
+      day: todayKey, tasks: [], todos: [], notes: "",
+      goals: state.goals, activeTaskId: null, timerStartedAt: null
+    };
+    saveState();
+    renderAll();
+    showToast("Naya din shuru! 🌅");
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    window.print();
+  });
+
+  // Guide modal
+  var guideModal = document.getElementById('guideModal');
+  document.getElementById('guideBtn').addEventListener('click', function(){ guideModal.classList.add('open'); });
+  document.getElementById('closeGuideBtn').addEventListener('click', function(){ guideModal.classList.remove('open'); });
+  guideModal.addEventListener('click', function(e){ if(e.target === guideModal) guideModal.classList.remove('open'); });
+
+  // ---------- Init ----------
+  renderAll();
+  startTickLoop();
+
+  // Warn before leaving if timer is running
+  window.addEventListener('beforeunload', function(e){
+    if(state.activeTaskId){
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
